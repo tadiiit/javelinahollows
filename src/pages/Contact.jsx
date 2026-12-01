@@ -1,0 +1,10 @@
+import { useState } from "react";
+import { submitEnquiry } from "../api/enquiries.api.js";
+import { siteConfig } from "../config/siteConfig.js";
+import Navbar from "../components/layout/Navbar.jsx";import Footer from "../components/layout/Footer.jsx";
+export default function Contact(){
+ const [form,setForm]=useState({name:"",email:"",phone:"",subject:"",message:""});const [busy,setBusy]=useState(false);const [status,setStatus]=useState("");
+ const change=e=>setForm({...form,[e.target.name]:e.target.value});
+ async function send(e){e.preventDefault();setBusy(true);setStatus("");try{await submitEnquiry(form);setStatus("Thank you. Your enquiry has been submitted.");setForm({name:"",email:"",phone:"",subject:"",message:""});}catch(err){setStatus(`We could not submit your enquiry: ${err.message}`);}finally{setBusy(false);}}
+ return <><Navbar/><main className="page-main"><div className="container contact-page"><div><span className="eyebrow">WE'D LOVE TO HEAR FROM YOU</span><h1>Let's start a <em>conversation.</em></h1><p>Have a question about a stay or planning your visit? Get in touch with Javelina Hollows.</p><div className="contact-detail"><b>Email</b><a href={siteConfig.emailHref}>{siteConfig.email}</a></div><div className="contact-detail"><b>Phone</b><a href={siteConfig.phoneHref}>{siteConfig.phone}</a></div></div><form className="booking-panel" onSubmit={send}><h2>Send an enquiry</h2><label>Full name<input required name="name" value={form.name} onChange={change}/></label><label>Email<input required type="email" name="email" value={form.email} onChange={change}/></label><label>Phone<input name="phone" value={form.phone} onChange={change}/></label><label>Subject<input name="subject" value={form.subject} onChange={change}/></label><label>Message<textarea required rows="5" name="message" value={form.message} onChange={change}/></label><button className="button button-dark full" disabled={busy}>{busy?"Sending…":"Send enquiry"}</button>{status&&<p className="form-note">{status}</p>}</form></div></main><Footer/></>;
+}
